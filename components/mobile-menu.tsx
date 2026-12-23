@@ -13,7 +13,7 @@ export function MobaileMenu({ items }: ModilMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="ml-auto md:hidden">
+    <div className="md:hidden">
       <button
         type="button"
         className="

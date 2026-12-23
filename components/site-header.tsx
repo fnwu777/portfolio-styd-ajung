@@ -4,6 +4,7 @@ import { profile } from "@/data/profile";
 import { HeaderNav, HeaderNavFallback } from "./header-nav";
 import { categories } from "@/data/categories";
 import { MobaileMenu } from "./mobile-menu";
+import { SearchDialog } from "./search-dialog";
 
 // 메뉴 다섯 개 — 분야 세 개 + 전체 작업 + 소개
 const navItems = [
@@ -17,7 +18,7 @@ const navItems = [
 
 export function SiteHeader() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-amber-700">
+    <header className="fixed inset-x-0 top-0 z-40 bg-background">
       <div
         className="flex h-17.5 items-center gap-3 px-4
       sm:gap-6 lg:gap-10 lg:px-12"
@@ -35,7 +36,11 @@ export function SiteHeader() {
             <HeaderNav items={navItems} />
           </Suspense>
         </nav>
-        <MobaileMenu items={navItems} />
+
+        <div className="ml-auto flex items-center gap-3 sm:gap-5">
+          <SearchDialog />
+          <MobaileMenu items={navItems} />
+        </div>
       </div>
     </header>
   );
