@@ -1,7 +1,10 @@
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { categories } from "@/data/categories";
 import { getPublishedWorks } from "@/data/works";
+import { Mail, Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 // 미리 만들어 둘 주소 목록: 공개한 작업마다 하나씩
 export function generateStaticParams() {
@@ -13,11 +16,12 @@ export default async function WorkDetailPage({
 }: PageProps<"/works/[slug]">) {
   const { slug } = await params;
   const work = getPublishedWorks().find((item) => item.slug === slug);
-  if (!work) return null;
+  if (!work) return notFound();
 
   const category = categories.find((item) => item.id === work.category);
 
   const video = work.media.find((item) => item.type !== "image");
+  const images = work.media.filter((item) => item.type === "image");
   const chips = [
     category?.label,
     work.duration,
@@ -28,14 +32,14 @@ export default async function WorkDetailPage({
 
   // 미리보기 상자의 비율: 가로 영상이 기본, 세로 영상과 상세페이지는 좁고 길게
   const isDetailPage = work.category === "detail-page";
-  let previewSize = "aspect-video w-full lg:w-[38vw]";
-  if (video?.vertical) previewSize = "aspect-9/16 w-1/2 sm:w-2/5 lg:w-[18vw]";
+  let previewSize = "aspect-video w-full lg:w-[40vw]";
+  if (video?.vertical) previewSize = "aspect-9/16 w-1/2 sm:w-2/5 lg:w-[28vw]";
   if (isDetailPage) previewSize = "aspect-2/3 w-1/2 sm:w-2/5 lg:w-[18vw]";
 
   return (
     <article>
       {/*배경, 미리보기 영상*/}
-      <div className="relative isolate overflow-hidden ">
+      <div className="relative isolate overflow-hidden lg:px-12 ">
         {/* 배경: 흐린 그림 위에 검정 그라데이션 1장 또는 2장 */}
         <Image
           src={work.backdrop.src}
@@ -53,7 +57,7 @@ export default async function WorkDetailPage({
         <div className="flex flex-col gap-8 px-4 pt-25.5 pb-14 lg:flex-row lg:items-center lg:gap-16 lg:px-12 lg:pt-31.5 lg:pb-20">
           {/*미리보기: 그림 위에 소리 없는 영상*/}
           <div
-            className={`relative shrink-0 self-center overflow-hidden rounded-md bg-card shadow-2xl shadow-background lg:order-last ${previewSize}`}
+            className={`relative shrink-0 self-center overflow-hidden rounded-md bg-card shadow-2xl shadow-background lg:order-last lg:mx-auto ${previewSize}`}
           >
             <Image
               src={isDetailPage ? work.poster.src : work.backdrop.src}
@@ -106,6 +110,29 @@ export default async function WorkDetailPage({
 
             <p className="text-base leading-tight lg:text-lg">{work.summary}</p>
 
+            {/* 버튼 모음 */}
+            <div className="mt-2 flex flex-wrap items-center gap-6">
+              <button
+                type="button"
+                className="flex h-15 min-w-56 items-center justify-center gap-2.5
+              rounded-full bg-foreground px-8 font-bold text-base text-background transition-colors cursor-pointer hover:bg-foreground/80 lg:text-lg "
+              >
+                <Play className="size-5 fill-current " />
+                {isDetailPage ? "페이지 보기" : "영상 보기"}
+              </button>
+
+              <div className="flex items-center gap-4">
+                <CopyLinkButton />
+                <button
+                  className="flex flex-col min-w-14 items-center gap-1.5 text-sm leading-tigh
+        text-foreground/80 transition-colors cursor-pointer hover:text-foreground"
+                >
+                  <Mail />
+                  문의하기
+                </button>
+              </div>
+            </div>
+
             <div
               className="mt-2 flex flex-col gap-1.5 text-base
                 leading-tight lg:text-lg"
@@ -127,7 +154,7 @@ export default async function WorkDetailPage({
         </div>
       </div>
       {/*작업 이야기*/}
-      <search className="mt-10 px-4 lg:mt-12.5 lg:px-12">
+      <search className="mt-10 px-4 lg:mt-12.5 lg:px-24">
         <h2 className="text-xl leading-normal font-bold lg:text-2xl ">
           작업 이야기
         </h2>
@@ -148,6 +175,29 @@ export default async function WorkDetailPage({
           })}
         </div>
       </search>
+
+      {/* 긴 상세페이지: 여러 장으로 나눈 그림을 틈없이 붙임 */}
+      {isDetailPage && (
+        <section className="mt-20 mx-auto lg:mt-26 lg:px-12 2xl:px-1.5">
+          <h2 className="text-center text-xl leading-normal font-bold lg:text-2xl ">
+            상세페이지 전체{" "}
+            <span className="text-primary">{images.length}장</span>
+          </h2>
+          <div className="mt-10 mx-auto max-w-215 overflow-hidden">
+            {images.map((image) => (
+              <Image
+                key={image.src}
+                src={image.src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                sizes="(width >= 900px) 860px, 100vw"
+                className="h-auto w-full"
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }
